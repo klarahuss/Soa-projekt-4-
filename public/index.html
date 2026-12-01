@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schemasynk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Schemasynk</h1>
+    <p>För över fastställt schema från TimeEdit till kursens Canvas-kalender.</p>
+  </header>
+
+  <main>
+    <section class="bar">
+      <label>Kurs <select id="course"></select></label>
+      <button id="btn-import" title="Hämtar schemat från TimeEdit och sparar i databasen">1. Hämta från TimeEdit</button>
+      <button id="btn-publish-all" class="primary" title="Skickar alla väntande händelser till Canvas">3. Publicera alla</button>
+      <button id="btn-sync" title="Hämtar igen och uppdaterar Canvas för ändrade och borttagna händelser">Synka ändringar</button>
+      <button id="btn-log">Visa logg</button>
+    </section>
+
+    <details>
+      <summary>Lägg till kurs</summary>
+      <div class="grid">
+        <label>Kurskod <input id="new-code" placeholder="D0031N"></label>
+        <label>Namn (valfritt) <input id="new-name"></label>
+        <label>TimeEdit-länk <input id="new-url" placeholder="https://cloud.timeedit.net/ltu/web/schedule1/....html"></label>
+        <label>Canvas context code <input id="new-context" placeholder="course_123 eller user_1234"></label>
+        <button id="btn-add-course">Spara kurs</button>
+      </div>
+    </details>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <p class="hint">2. Komplettera plats och beskrivning (länkar blir klickbara i Canvas) och klicka <b>Spara</b>.</p>
+    <div class="table-wrap">
+      <table id="events">
+        <thead>
+          <tr>
+            <th>Datum</th><th>Tid</th><th>Typ</th><th>Plats (TimeEdit)</th>
+            <th>Plats i Canvas</th><th>Beskrivning / länkar</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <section id="log" hidden>
+      <h2>Logg</h2>
+      <ul></ul>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "info": { "reservationlimit": 1000, "reservationcount": 3 },
+  "columnheaders": ["", "Aktivitet", "Lokal", "Lärare", "", "", "", "Kurs"],
+  "reservations": [
+    { "id": "1055388", "startdate": "2024-12-05", "starttime": "13:00", "enddate": "2024-12-05", "endtime": "14:30",
+      "columns": ["", "Lesson", "Zoom, A1301*", "Ingemar Andersson", "", "", "", "D0031N, D0031N"] },
+    { "id": "1055391", "startdate": "2024-12-12", "starttime": "13:00", "enddate": "2024-12-12", "endtime": "14:30",
+      "columns": ["", "Lesson", "Zoom", "Ingemar Andersson", "", "", "", "D0031N, D0031N"] },
+    { "id": "2000001", "startdate": "2025-06-05", "starttime": "08:15", "enddate": "2025-06-05", "endtime": "09:45",
+      "columns": ["", "Seminar", "", "", "", "", "", "D0031N"] }
+  ]
+}
