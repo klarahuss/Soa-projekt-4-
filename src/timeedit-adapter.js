@@ -11,12 +11,14 @@ const DEFAULT_MAP = { type: 1, location: 2, teachers: 3, course: 7 };
 const HEADER_PATTERNS = {
   type: /aktivitet|activity|typ|type/i,
   location: /lokal|room|plats|location/i,
-  teachers: /l[äa]rare|teacher|person|staff|examinator/i,
+  teachers: /l[äa]rare|anst[äa]lld|teacher|person|staff|examinator/i,
   course: /kurs|course/i,
 };
 
 export function toJsonUrl(url) {
-  return url.trim().replace(/\.(html|xml)(\?.*)?$/i, (_, __, query = "") => `.json${query}`);
+  return url
+    .trim()
+    .replace(/\.(html|xml)(\?.*)?$/i, (_, __, query = "") => `.json${query}`);
 }
 
 export function resolveColumnMap(headers = [], override = config.columnMap) {
@@ -34,11 +36,15 @@ export function resolveColumnMap(headers = [], override = config.columnMap) {
 // TimeEdit anger lokal tid (svensk tid). Canvas vill ha UTC.
 export function toUtc(date, time, zone = config.timezone) {
   const dt = DateTime.fromISO(`${date}T${time}`, { zone });
-  if (!dt.isValid) throw new Error(`Ogiltig tid från TimeEdit: ${date} ${time}`);
+  if (!dt.isValid)
+    throw new Error(`Ogiltig tid från TimeEdit: ${date} ${time}`);
   return dt.toUTC().toISO({ suppressMilliseconds: true });
 }
 
-export function parseReservations(json, { zone = config.timezone, columnMap } = {}) {
+export function parseReservations(
+  json,
+  { zone = config.timezone, columnMap } = {},
+) {
   const map = columnMap ?? resolveColumnMap(json.columnheaders);
   return (json.reservations ?? []).map((r) => {
     const cols = r.columns ?? [];
@@ -54,17 +60,35 @@ export function parseReservations(json, { zone = config.timezone, columnMap } = 
     // Fingeravtryck av allt som kommer från TimeEdit: ändras något vet vi att schemat ändrats.
     event.source_hash = crypto
       .createHash("sha1")
-      .update(JSON.stringify([event.start_at, event.end_at, event.event_type, event.timeedit_location, event.teachers]))
+      .update(
+        JSON.stringify([
+          event.start_at,
+          event.end_at,
+          event.event_type,
+          event.timeedit_location,
+          event.teachers,
+        ]),
+      )
       .digest("hex");
     return event;
   });
 }
 
 export async function fetchRaw(url) {
-  const res = await fetch(toJsonUrl(url), { headers: { Accept: "application/json" } });
-  if (!res.ok) throw new Error(`TimeEdit svarade ${res.status}. Kontrollera schemalänken.`);
-  try { return await res.json(); }
-  catch { throw new Error("TimeEdit svarade inte med JSON. Kontrollera att länken är en schemalänk."); }
+  const res = await fetch(toJsonUrl(url), {
+    headers: { Accept: "application/json" },
+  });
+  if (!res.ok)
+    throw new Error(
+      `TimeEdit svarade ${res.status}. Kontrollera schemalänken.`,
+    );
+  try {
+    return await res.json();
+  } catch {
+    throw new Error(
+      "TimeEdit svarade inte med JSON. Kontrollera att länken är en schemalänk.",
+    );
+  }
 }
 
 export async function fetchSchedule(url) {
