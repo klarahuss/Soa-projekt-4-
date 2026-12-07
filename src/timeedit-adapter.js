@@ -13,6 +13,7 @@ const HEADER_PATTERNS = {
   location: /lokal|room|plats|location/i,
   teachers: /l[äa]rare|anst[äa]lld|teacher|person|staff|examinator/i,
   course: /kurs|course/i,
+  meeting_link: /m[öo]tesl[äa]nk|meeting|zoom/i, // LTU: "Möteslänk"
 };
 
 export function toJsonUrl(url) {
@@ -56,6 +57,11 @@ export function parseReservations(
       event_type: cell(map.type) || null,
       timeedit_location: cell(map.location) || null,
       teachers: cell(map.teachers) || null,
+      // Zoom-länk om TimeEdit har en. Saknas kolumnen blir värdet null.
+      meeting_link:
+        map.meeting_link === undefined
+          ? null
+          : (cell(map.meeting_link).match(/https?:\/\/\S+/)?.[0] ?? null),
     };
     // Fingeravtryck av allt som kommer från TimeEdit: ändras något vet vi att schemat ändrats.
     event.source_hash = crypto
@@ -67,6 +73,7 @@ export function parseReservations(
           event.event_type,
           event.timeedit_location,
           event.teachers,
+          event.meeting_link
         ]),
       )
       .digest("hex");

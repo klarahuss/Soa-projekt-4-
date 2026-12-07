@@ -11,7 +11,11 @@ export class CanvasError extends Error {
 }
 
 export function escapeHtml(text) {
-  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 // Canvas beskrivning är HTML. Vi gör om text till säker HTML med klickbara länkar och radbrytningar.
@@ -23,10 +27,20 @@ export function toHtml(text) {
 
 // Från vår Schemahändelse till Canvas fält.
 export function buildEventFields(event, course) {
-  const title = [course.course_code, event.event_type].filter(Boolean).join(" ");
+  const title = [course.course_code, event.event_type]
+    .filter(Boolean)
+    .join(" ");
   const parts = [];
-  if (event.custom_description) parts.push(`<p>${toHtml(event.custom_description)}</p>`);
-  if (event.teachers) parts.push(`<p>Lärare: ${escapeHtml(event.teachers)}</p>`);
+  if (event.custom_description)
+    parts.push(`<p>${toHtml(event.custom_description)}</p>`);
+  if (
+    event.meeting_link &&
+    !String(event.custom_description ?? "").includes(event.meeting_link)
+  ) {
+    parts.push(`<p>Möteslänk: ${toHtml(event.meeting_link)}</p>`);
+  }
+  if (event.teachers)
+    parts.push(`<p>Lärare: ${escapeHtml(event.teachers)}</p>`);
   return {
     title,
     start_at: event.start_at,
@@ -40,13 +54,15 @@ function form(fields, contextCode) {
   const body = new URLSearchParams();
   if (contextCode) body.set("calendar_event[context_code]", contextCode);
   for (const [key, value] of Object.entries(fields)) {
-    if (value !== undefined && value !== null) body.set(`calendar_event[${key}]`, value);
+    if (value !== undefined && value !== null)
+      body.set(`calendar_event[${key}]`, value);
   }
   return body;
 }
 
 async function call(method, path, body) {
-  if (!config.canvasToken) throw new CanvasError("CANVAS_TOKEN saknas i .env", 500);
+  if (!config.canvasToken)
+    throw new CanvasError("CANVAS_TOKEN saknas i .env", 500);
   const res = await fetch(`${config.canvasBaseUrl}${path}`, {
     method,
     headers: { Authorization: `Bearer ${config.canvasToken}` },
@@ -54,8 +70,13 @@ async function call(method, path, body) {
   });
   const text = await res.text();
   let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-  if (!res.ok) throw new CanvasError(`Canvas svarade ${res.status}`, res.status, data);
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
+  if (!res.ok)
+    throw new CanvasError(`Canvas svarade ${res.status}`, res.status, data);
   return data;
 }
 

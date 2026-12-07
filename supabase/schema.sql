@@ -21,6 +21,7 @@ create table if not exists events (
   event_type text,                             -- t.ex. Lesson
   timeedit_location text,                      -- plats enligt TimeEdit (t.ex. "Zoom, A1301*")
   teachers text,
+  meeting_link text,                           -- Zoom-länk från TimeEdit ("Möteslänk"), om den finns
   custom_location text,                        -- kursansvarigs komplettering
   custom_description text,                     -- beskrivning, länkar, material
   source_hash text not null,                   -- fingeravtryck av TimeEdit-fälten (upptäcker ändringar)
