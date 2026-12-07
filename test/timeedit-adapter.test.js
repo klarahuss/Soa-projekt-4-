@@ -141,6 +141,14 @@ test("helgdagar utan längd (00:00–00:00) hoppas över", () => {
         endtime: "00:00",
         columns: ["Julafton"],
       },
+      {
+        id: "10",
+        startdate: "2026-12-25",
+        starttime: "00:00",
+        enddate: "2026-12-26",
+        endtime: "00:00",
+        columns: ["Juldagen"],
+      },
     ],
   };
   assert.equal(parseReservations(json).length, sample.reservations.length);

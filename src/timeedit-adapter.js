@@ -48,8 +48,8 @@ export function parseReservations(
 ) {
   const map = columnMap ?? resolveColumnMap(json.columnheaders);
   return (json.reservations ?? [])
-    // Helgdagar (t.ex. Julafton) ligger i TimeEdit som händelser 00:00–00:00 utan längd. De ska inte till Canvas.
-    .filter((r) => !(r.starttime === r.endtime && (r.enddate || r.startdate) === r.startdate))
+        // Helgdagar (t.ex. Julafton) ligger i TimeEdit som heldagar 00:00–00:00 (ofta till nästa dag). De ska inte till Canvas.
+    .filter((r) => !(r.starttime === "00:00" && r.endtime === "00:00"))
     .map((r) => {
     const cols = r.columns ?? [];
     const cell = (i) => String(cols[i] ?? "").trim();
