@@ -47,41 +47,48 @@ export function parseReservations(
   { zone = config.timezone, columnMap } = {},
 ) {
   const map = columnMap ?? resolveColumnMap(json.columnheaders);
-  return (json.reservations ?? [])
-        // Helgdagar (t.ex. Julafton) ligger i TimeEdit som heldagar 00:00–00:00 (ofta till nästa dag). De ska inte till Canvas.
-    .filter((r) => !(r.starttime === "00:00" && r.endtime === "00:00"))
-    .map((r) => {
-    const cols = r.columns ?? [];
-    const cell = (i) => String(cols[i] ?? "").trim();
-    const event = {
-      timeedit_id: String(r.id),
-      start_at: toUtc(r.startdate, r.starttime, zone),
-      end_at: toUtc(r.enddate || r.startdate, r.endtime, zone),
-      event_type: cell(map.type) || null,
-      timeedit_location: cell(map.location) || null,
-      teachers: cell(map.teachers) || null,
-      // Zoom-länk om TimeEdit har en. Saknas kolumnen blir värdet null.
-      meeting_link:
-        map.meeting_link === undefined
-          ? null
-          : (cell(map.meeting_link).match(/https?:\/\/\S+/)?.[0] ?? null),
-    };
-    // Fingeravtryck av allt som kommer från TimeEdit: ändras något vet vi att schemat ändrats.
-    event.source_hash = crypto
-      .createHash("sha1")
-      .update(
-        JSON.stringify([
-          event.start_at,
-          event.end_at,
-          event.event_type,
-          event.timeedit_location,
-          event.teachers,
-          event.meeting_link
-        ]),
-      )
-      .digest("hex");
-    return event;
-  });
+  return (
+    (json.reservations ?? [])
+      // Helgdagar (t.ex. Julafton, Långfredagen) ligger i TimeEdit utan kurskod, ofta som heldagar 00:00–00:00.
+      // Bara bokningar som hör till en kurs är undervisning och ska till Canvas.
+      .filter((r) => {
+        const course = String((r.columns ?? [])[map.course] ?? "").trim();
+        const allDay = r.starttime === "00:00" && r.endtime === "00:00";
+        return course !== "" && !allDay;
+      })
+      .map((r) => {
+        const cols = r.columns ?? [];
+        const cell = (i) => String(cols[i] ?? "").trim();
+        const event = {
+          timeedit_id: String(r.id),
+          start_at: toUtc(r.startdate, r.starttime, zone),
+          end_at: toUtc(r.enddate || r.startdate, r.endtime, zone),
+          event_type: cell(map.type) || null,
+          timeedit_location: cell(map.location) || null,
+          teachers: cell(map.teachers) || null,
+          // Zoom-länk om TimeEdit har en. Saknas kolumnen blir värdet null.
+          meeting_link:
+            map.meeting_link === undefined
+              ? null
+              : (cell(map.meeting_link).match(/https?:\/\/\S+/)?.[0] ?? null),
+        };
+        // Fingeravtryck av allt som kommer från TimeEdit: ändras något vet vi att schemat ändrats.
+        event.source_hash = crypto
+          .createHash("sha1")
+          .update(
+            JSON.stringify([
+              event.start_at,
+              event.end_at,
+              event.event_type,
+              event.timeedit_location,
+              event.teachers,
+              event.meeting_link,
+            ]),
+          )
+          .digest("hex");
+        return event;
+      })
+  );
 }
 
 export async function fetchRaw(url) {

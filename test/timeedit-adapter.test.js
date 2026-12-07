@@ -128,7 +128,7 @@ test("utan möteslänk-kolumn blir meeting_link null", () => {
   assert.equal(parseReservations(sample)[0].meeting_link, null);
 });
 
-test("helgdagar utan längd (00:00–00:00) hoppas över", () => {
+test("helgdagar (heldagar eller utan kurskod) hoppas över", () => {
   const json = {
     columnheaders: sample.columnheaders,
     reservations: [
@@ -148,6 +148,14 @@ test("helgdagar utan längd (00:00–00:00) hoppas över", () => {
         enddate: "2026-12-26",
         endtime: "00:00",
         columns: ["Juldagen"],
+      },
+      {
+        id: "11",
+        startdate: "2027-03-26",
+        starttime: "07:00",
+        enddate: "2027-03-27",
+        endtime: "00:00",
+        columns: ["", "", "Långfredagen"],
       },
     ],
   };
