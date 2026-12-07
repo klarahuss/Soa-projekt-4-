@@ -163,5 +163,5 @@ td.actions button {
   font-size: 0.8rem;
   color: #57606a;
   margin-top: 0.25rem;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }

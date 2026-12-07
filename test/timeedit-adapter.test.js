@@ -127,3 +127,21 @@ test("LTU:s rubriker: lärare och möteslänk hittas", () => {
 test("utan möteslänk-kolumn blir meeting_link null", () => {
   assert.equal(parseReservations(sample)[0].meeting_link, null);
 });
+
+test("helgdagar utan längd (00:00–00:00) hoppas över", () => {
+  const json = {
+    columnheaders: sample.columnheaders,
+    reservations: [
+      ...sample.reservations,
+      {
+        id: "9",
+        startdate: "2026-12-24",
+        starttime: "00:00",
+        enddate: "2026-12-24",
+        endtime: "00:00",
+        columns: ["Julafton"],
+      },
+    ],
+  };
+  assert.equal(parseReservations(json).length, sample.reservations.length);
+});
